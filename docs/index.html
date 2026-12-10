@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI CET-4 Reading Lab · 四级阅读训练（Web 版）</title>
+<meta name="description" content="纯前端 AI 四级阅读理解训练：五档难度原创文章 + 五道单选题 + 单词释义 + 长难句分析 + 错题生词本，数据保存在浏览器本地。">
+<style>
+:root{--bg:#f3f5f7;--paper:#fff;--ink:#17212b;--muted:#77818b;--line:#e2e7eb;--accent:#176b55;--accent-soft:#e9f3ef;--gold:#b48a48;--danger:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#11191d;--paper:#1a252a;--ink:#e7eeeb;--muted:#9aa9a6;--line:#304047;--accent:#72c2a2;--accent-soft:#243a34;--gold:#d7b77d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent)}
+.topbar{padding:14px 22px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center;background:var(--accent);color:#fff;font-family:Georgia;font-size:22px;border-radius:4px}
+.brand b{letter-spacing:2px;font-size:13px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.2px;margin-top:2px}
+.topbar nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.nav{border:0;background:transparent;color:var(--muted);padding:9px 12px;cursor:pointer;font-size:13px;border-radius:4px}
+.nav.active{color:var(--accent);background:var(--accent-soft);font-weight:700}
+main{max-width:1000px;margin:30px auto 70px;padding:0 18px}
+.page{display:none}.page.active{display:block}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--accent);margin-bottom:8px;font-family:Georgia}
+h1{font-size:28px;margin:0}h2{font-size:20px;margin:0 0 8px}
+.exam-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.timer-card{border:1px solid var(--line);background:var(--paper);padding:11px 17px;border-radius:5px;min-width:140px}
+.timer-card span,.timer-card small{display:block;color:var(--muted);font-size:10px}
+.timer-card strong{display:block;font:22px/1.4 Consolas,monospace;margin:2px 0}
+.timer-card.danger{border-color:var(--danger)}.timer-card.danger strong{color:var(--danger)}
+.control-strip{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:14px 17px}
+label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:11px;flex:1;min-width:130px}
+label.inline{flex-direction:row;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap;min-width:0}
+select,input{font:13px inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px;outline:none}
+button{font-family:inherit}.primary{border:0;border-radius:4px;background:var(--accent);color:#fff;padding:11px 17px;font-size:12px;font-weight:700;cursor:pointer}
+.primary:disabled{opacity:.55;cursor:wait}.secondary{border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 14px;border-radius:4px;cursor:pointer;font-size:12px}
+.mini-primary{background:var(--accent);color:#fff;border:0;padding:7px 11px;border-radius:3px;font-size:11px;cursor:pointer}
+.muted{color:var(--muted);font-size:11px}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:30px 40px 22px;margin-top:20px}
+.paper-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:1.3px;font-family:Georgia}
+.paper-meta span:last-child{color:var(--accent)}
+.paper h2{font-size:24px;margin:20px 0 10px;font-family:Georgia,"Songti SC",serif}
+.instruction{font:italic 12px Georgia;color:var(--muted);padding-bottom:16px;border-bottom:1px solid var(--line)}
+.passage{font:16px/2 Georgia,serif;padding:20px 0 6px}
+.passage p{margin:0 0 15px}
+.word{cursor:pointer;border-bottom:1px dotted var(--gold)}.word:hover{background:var(--accent-soft)}
+.sentence{cursor:pointer;border-radius:2px}.sentence:hover{background:var(--accent-soft)}
+.article-tools{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap}
+.tool-btn{border:1px solid var(--line);background:transparent;color:var(--accent);padding:7px 11px;border-radius:3px;font-size:11px;cursor:pointer}
+.translation{white-space:pre-wrap;background:var(--accent-soft);padding:15px;border-radius:4px;font:13px/1.9 serif;margin-bottom:14px}
+.questions{margin-top:34px}
+.question-card{background:var(--paper);border:1px solid var(--line);padding:20px 22px;margin-bottom:11px;border-radius:4px}
+.q-number{font:12px Georgia;color:var(--accent);background:var(--accent-soft);padding:5px 8px;margin-right:10px}
+.question-text{font:500 15px/1.6 Georgia,serif;margin-bottom:13px}
+.option{display:flex;gap:10px;padding:8px 11px;border:1px solid transparent;border-radius:3px;cursor:pointer;font:13px/1.5 Georgia,serif;flex-direction:row;align-items:flex-start;min-width:0}
+.option:hover{background:var(--bg)}.option input{margin-top:2px;accent-color:var(--accent)}
+.option.selected{border-color:var(--accent);background:var(--accent-soft)}
+.submit-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.result-panel{background:var(--paper);border:1px solid var(--line);padding:24px;margin-top:18px;border-radius:5px}
+.result-score{font:30px Consolas,monospace;color:var(--accent)}
+.explanation{background:var(--bg);padding:11px 14px;margin-top:11px;font-size:12px;line-height:1.8;color:var(--muted)}
+.explanation.miss{border-left:3px solid var(--danger)}
+.data-list{display:grid;gap:10px;margin-top:14px}
+.data-card{background:var(--paper);border:1px solid var(--line);padding:18px 20px;border-radius:5px}
+.data-card h3{margin:0 0 8px;font-size:15px}.data-card p{font-size:12px;line-height:1.7;color:var(--muted);margin:4px 0}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat-card{background:var(--paper);border:1px solid var(--line);padding:18px}
+.stat-card span{font-size:10px;color:var(--muted)}.stat-card b{display:block;font:24px Consolas,monospace;margin-top:8px;color:var(--accent)}
+.settings-card{background:var(--paper);border:1px solid var(--line);padding:22px;border-radius:5px;margin-bottom:14px;max-width:720px}
+.settings-card p{color:var(--muted);font-size:12px;line-height:1.7}
+.settings-card label{margin:14px 0}.settings-card input{width:100%}
+.button-row{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+.page-actions{display:flex;gap:8px}.page-actions .secondary{text-decoration:none;display:inline-block}
+.word-popup{position:fixed;z-index:30;width:262px;background:var(--paper);border:1px solid var(--line);box-shadow:0 12px 35px #0002;padding:16px;border-radius:5px}
+.word-popup>button:first-child{float:right;border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
+.word-popup b{font:600 17px Georgia}.word-popup p{font-size:12px;line-height:1.7;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(15,25,32,.45);display:grid;place-items:center;z-index:40;padding:18px}
+.modal-box{background:var(--paper);border:1px solid var(--line);border-radius:6px;max-width:660px;width:100%;max-height:82vh;overflow:auto;padding:22px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-close{border:0;background:transparent;color:var(--muted);font-size:21px;cursor:pointer}
+.modal-body{font-size:13px;line-height:1.9}
+.modal-body h4{margin:14px 0 5px;font-size:12px;color:var(--accent)}
+.modal-sentence{margin:0 0 13px;padding:11px 14px;background:var(--bg);border-left:3px solid var(--accent);font:italic 13px/1.8 Georgia,serif;white-space:pre-wrap}
+.detail-passage{font:13px/2 Georgia,serif;background:var(--bg);padding:13px;border-radius:4px;margin:10px 0 14px;white-space:pre-wrap;color:var(--muted)}
+.ans-right{color:var(--accent);font-weight:700}.ans-wrong{color:var(--danger)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:4px;font-size:12px;z-index:50}
+.hidden{display:none!important}
+.notice{background:var(--accent-soft);border:1px solid var(--line);border-radius:5px;padding:12px 16px;font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:16px}
+@media(max-width:700px){.paper{padding:22px 18px}.exam-head{align-items:flex-start}}
+footer{text-align:center;color:var(--muted);font-size:10px;letter-spacing:1.5px;padding:24px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand-mark">R</span>
+  <div class="brand"><b>READING LAB</b><small>AI CET-4 PRACTICE · WEB EDITION</small></div>
+  <nav>
+    <button class="nav active" data-page="practice">阅读训练</button>
+    <button class="nav" data-page="wrong">错题本</button>
+    <button class="nav" data-page="vocab">生词本</button>
+    <button class="nav" data-page="stats">学习统计</button>
+    <button class="nav" data-page="settings">控制面板</button>
+  </nav>
+</header>
+<main>
+
+<section id="page-practice" class="page active">
+  <div class="notice">🌐 这是 <b>纯前端 Web 版</b>：由 GitHub Pages 托管，无需安装 Python。AI 能力由<b>你自己的</b> OpenAI 兼容接口在浏览器中直连提供（密钥仅保存在本浏览器 localStorage，不会上传到任何服务器）。未配置密钥时可体验内置示例文章。部分服务商不允许浏览器直连（CORS 限制），建议使用 OpenAI、DeepSeek 等官方接口。</div>
+  <div class="exam-head">
+    <div><div class="eyebrow">READING COMPREHENSION / 01</div><h1>英语阅读理解</h1></div>
+    <div class="timer-card" id="timerCard"><span id="timerLabel">本次阅读用时</span><strong id="timer">00:00</strong><small id="timerHint">提交后自动记录</small></div>
+  </div>
+  <div class="control-strip">
+    <label>难度<select id="level"><option value="beginner">01 入门</option><option value="basic">02 基础</option><option value="cet4" selected>03 四级标准</option><option value="advanced">04 进阶</option><option value="challenge">05 挑战</option></select></label>
+    <label>文章主题<select id="topic"><option value="auto">AI 随机生成</option><option>education and lifelong learning</option><option>technology and society</option><option>environmental protection</option><option>Chinese culture and global communication</option><option>psychology and human behavior</option><option>workplace and modern life</option><option>scientific discoveries</option><option>public health and community</option></select></label>
+    <label class="inline">考试模式<input type="checkbox" id="examMode"></label>
+    <label>限时<select id="examMinutes"><option value="5">5 分钟</option><option value="10" selected>10 分钟</option><option value="15">15 分钟</option></select></label>
+    <button class="primary" id="generateBtn">✦ 生成新文章</button><span class="muted" id="genStatus">准备就绪</span>
+  </div>
+  <article class="paper">
+    <div class="paper-meta"><span id="articleTopic">PRACTICE ARTICLE</span><span id="articleLevel">CET-4 STANDARD</span></div>
+    <h2 id="articleTitle"></h2>
+    <div class="instruction">Read the following passage carefully and answer the questions below.</div>
+    <div id="passage" class="passage"></div>
+    <div id="translation" class="translation hidden"></div>
+    <div class="article-tools"><button class="tool-btn" id="translateBtn">文段翻译</button><button class="tool-btn" id="showTranslationBtn">收起翻译</button><span class="muted">点击单词查释义 · 点击句子做长难句分析</span></div>
+  </article>
+  <section class="questions">
+    <div id="questionList" style="margin-top:16px"></div>
+    <div class="submit-row"><span class="muted" id="answeredCount">已完成 0 / 5 题</span><button class="primary" id="submitBtn">提交答案并查看解析</button></div>
+  </section>
+  <section id="resultPanel" class="result-panel hidden"></section>
+</section>
+
+<section id="page-wrong" class="page">
+  <div class="exam-head"><div><div class="eyebrow">REVIEW CENTER</div><h1>错题本</h1></div>
+  <div class="page-actions"><button class="secondary" id="exportCsv">导出 CSV</button><button class="secondary" id="exportJson">导出 JSON</button><button class="secondary" id="clearWrong">清空错题</button></div></div>
+  <div id="wrongList" class="data-list"></div>
+</section>
+
+<section id="page-vocab" class="page">
+  <div class="exam-head"><div><div class="eyebrow">PERSONAL DICTIONARY</div><h1>生词本</h1></div>
+  <div class="page-actions"><button class="secondary" id="clearVocab">清空生词</button></div></div>
+  <div id="vocabList" class="data-list"></div>
+</section>
+
+<section id="page-stats" class="page">
+  <div class="exam-head"><div><div class="eyebrow">LEARNING ANALYTICS</div><h1>学习统计</h1></div>
+  <div class="page-actions"><button class="secondary" id="clearData">清空全部学习数据</button></div></div>
+  <div id="statsGrid" class="stats-grid"></div>
+  <h2 style="margin:26px 0 10px">最近练习</h2>
+  <div id="historyList" class="data-list"></div>
+</section>
+
+<section id="page-settings" class="page">
+  <div><div class="eyebrow">SYSTEM CONFIGURATION</div><h1>控制面板</h1></div>
+  <div class="settings-card" style="margin-top:16px">
+    <h2>AI 服务配置</h2>
+    <p>密钥保存在你浏览器的 localStorage 中，仅用于向该接口发起请求。接口需兼容 OpenAI Chat Completions。</p>
+    <label>API Base URL<input id="baseUrl" placeholder="https://api.deepseek.com/v1"></label>
+    <label>API Key<input id="apiKey" type="password" placeholder="sk-..."></label>
+    <label>模型名称<input id="modelName" placeholder="deepseek-chat / gpt-4o-mini 等"></label>
+    <label>Temperature <output id="tempValue">0.7</output><input id="temperature" type="range" min="0" max="1.5" step="0.1" value="0.7"></label>
+    <div class="button-row"><button class="primary" id="saveConfig">保存配置</button><button class="secondary" id="clearConfig">清除密钥</button></div>
+    <p id="configMessage"></p>
+  </div>
+  <div class="settings-card"><h2>难度规范</h2>
+    <div class="data-list" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
+      <div class="data-card"><h3>01 入门</h3><p>300–380 词 · A2-B1</p></div>
+      <div class="data-card"><h3>02 基础</h3><p>380–450 词 · B1</p></div>
+      <div class="data-card"><h3>03 四级标准</h3><p>450–550 词 · B1-B2</p></div>
+      <div class="data-card"><h3>04 进阶</h3><p>500–620 词 · B2</p></div>
+      <div class="data-card"><h3>05 挑战</h3><p>550–700 词 · B2-C1</p></div>
+    </div>
+  </div>
+  <div class="settings-card"><h2>数据与隐私</h2>
+    <p>学习记录（练习 / 错题 / 生词）保存在浏览器 localStorage，仅本机可见。清除浏览器数据或点击上方清空按钮会删除它们。AI 输出可能出错，请将其作为学习辅助而非官方真题。</p>
+  </div>
+</section>
+</main>
+
+<div id="wordPopup" class="word-popup hidden"><button id="closePopup">×</button><b id="popupWord"></b><p id="popupMeaning">查询中…</p><button id="saveWord" class="mini-primary">加入生词本</button></div>
+<div id="modal" class="modal hidden"><div class="modal-box"><div class="modal-head"><b id="modalTitle"></b><button class="modal-close" id="modalClose">×</button></div><div id="modalBody" class="modal-body"></div></div></div>
+<div id="toast" class="toast hidden"></div>
+<footer>READING LAB · WEB EDITION · POWERED BY YOUR OWN AI API · DATA STAYS IN YOUR BROWSER</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const LEVELS = {
+  beginner:{name:"入门",words:"300–380",cefr:"A2-B1",instruction:"明显低于四级，适合热身，但仍保持完整阅读逻辑"},
+  basic:{name:"基础",words:"380–450",cefr:"B1",instruction:"接近四级基础水平，词汇和句法相对友好"},
+  cet4:{name:"四级标准",words:"450–550",cefr:"B1-B2",instruction:"严格参照大学英语四级阅读理解的词汇、句法、篇章逻辑和干扰项设计"},
+  advanced:{name:"进阶",words:"500–620",cefr:"B2",instruction:"略高于四级，增加抽象论证、复杂句和推断题"},
+  challenge:{name:"挑战",words:"550–700",cefr:"B2-C1",instruction:"明显高于四级但不偏离学术/社会类阅读，考查细节、推断、主旨和词义"}
+};
+const TOPICS = ["education and lifelong learning","technology and society","environmental protection","Chinese culture and global communication","psychology and human behavior","workplace and modern life","scientific discoveries","public health and community"];
+const LEVEL_LABELS = {beginner:"BEGINNER",basic:"BASIC",cet4:"CET-4 STANDARD",advanced:"ADVANCED",challenge:"CHALLENGE"};
+const SYSTEM_PROMPT = `你是一名专业的大学英语四级（CET-4）阅读理解命题教师。你的任务是原创一篇符合指定难度的英语阅读文章，并配套设计恰好五道高质量单项选择题。
+命题原则：
+1. 文章应有清晰主题、逻辑推进和自然段落，语言地道，不得像词汇堆砌或机器翻译。
+2. 四级标准档应接近真实 CET-4 阅读文本：主题可涉及教育、科技、社会、文化、环境、心理、经济、科学等；句法有一定复杂度；包含适量学术及抽象词汇，但不刻意堆砌生僻词。
+3. 题目应考查细节定位、推理判断、主旨概括、词义猜测、作者态度/观点等阅读能力。五题应有合理分布，避免同一信息重复考查。
+4. 每题只有一个最佳答案。选项必须基于文章，干扰项应合理但可被文本证据排除。禁止"所有选项都对"等模糊设计。
+5. 解析使用简体中文，指出文章依据及解题逻辑，不得只重复答案。
+6. 不得泄露答案到文章正文；不得在选项中使用明显长度或语法提示答案。
+7. 只输出合法 JSON，不要 Markdown 代码围栏或额外文字。字段：title（字符串）、topic（字符串）、level（字符串）、passage（字符串）、questions（数组，长度必须为5）。每个 question 对象含 question、options（含 A/B/C/D 四个字符串）、answer（A/B/C/D）、explanation（简体中文）。`;
+
+const SAMPLE = {
+ title:"Why Small Changes Can Make a Big Difference", topic:"Psychology and daily life", level:"cet4",
+ passage:"People often believe that meaningful improvement requires dramatic action. A student may decide to study for five hours every evening, while an office worker may promise to exercise every day. Such plans sound impressive, but they are often difficult to maintain. In many cases, small and regular changes are more effective than ambitious plans that quickly disappear.\n\nOne reason is that habits reduce the amount of effort needed to make decisions. When a behavior becomes part of a daily routine, people do not have to persuade themselves to begin it every time. Reading two pages before breakfast, for example, may seem unimportant. Yet this simple action can gradually develop into a strong reading habit. The key is not the size of the action but the frequency with which it is repeated.\n\nSmall changes can also help people build confidence. A large goal may appear so distant that individuals feel discouraged before they start. By contrast, a modest target provides an immediate opportunity to experience success. Each completed step offers evidence that progress is possible. This sense of achievement can encourage people to continue and, eventually, attempt more difficult tasks.\n\nOf course, small actions do not guarantee success. They need to be connected to a clear purpose, and people must be willing to adjust their plans when circumstances change. Someone who wants to improve their English, for instance, should not only memorize a few words each day but also use them in reading, writing, or conversation. In this way, separate actions become part of a larger learning process.\n\nThe value of small changes lies in their ability to make progress sustainable. Instead of waiting for a perfect moment or depending on temporary enthusiasm, people can begin with what they are able to do today. Over time, repeated actions may produce results that once seemed impossible.",
+ questions:[
+  {question:"What is the main idea of the passage?",options:{A:"Large goals are always harmful to personal development.",B:"Small and consistent actions can lead to lasting improvement.",C:"People should avoid changing their daily routines.",D:"Success mainly depends on natural ability."},answer:"B",explanation:"全文围绕微小且持续的行动展开，说明它们如何帮助形成习惯、建立信心并实现长期进步。"},
+  {question:"According to paragraph 2, why are habits helpful?",options:{A:"They make people complete every task perfectly.",B:"They remove the need to learn new skills.",C:"They reduce the effort involved in making decisions.",D:"They allow people to achieve goals without practice."},answer:"C",explanation:"第二段明确指出，习惯能减少每次开始行动前所需的决策和心理努力。"},
+  {question:"What can be inferred from paragraph 3?",options:{A:"Achievable targets may strengthen a person's belief in their ability.",B:"People should only choose goals that require no effort.",C:"Confidence is unrelated to personal experience.",D:"Distant goals are more motivating than short-term goals."},answer:"A",explanation:"完成适度目标会带来成就感，让人看到进步的可能，因此增强自信。"},
+  {question:"What does the author suggest people learning English should do?",options:{A:"Memorize as many words as possible in one day.",B:"Wait until they have enough free time to study.",C:"Focus exclusively on grammar exercises.",D:"Apply newly learned words in different language activities."},answer:"D",explanation:"第四段建议将单词用于阅读、写作或交流，而不是孤立背诵。"},
+  {question:"Which of the following best describes the author's attitude toward small changes?",options:{A:"Doubtful",B:"Supportive but realistic",C:"Uninterested",D:"Strongly critical"},answer:"B",explanation:"作者肯定小改变的长期价值，同时提醒它们需要明确目标并根据情况调整，因此态度是支持但理性。"}
+ ]};
+
+/* ---------- 本地存储 ---------- */
+const KEY = "cet4-reading-web";
+function loadStore(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function saveStore(s){localStorage.setItem(KEY,JSON.stringify(s))}
+let store = loadStore();
+store.config ||= {base_url:"https://api.deepseek.com/v1",api_key:"",model:"deepseek-chat",temperature:0.7};
+store.attempts ||= []; store.wrong ||= []; store.vocab ||= [];
+
+/* ---------- 工具 ---------- */
+function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2600)}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmt(sec){return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`}
+function extractJson(text){
+  let t=(text||"").trim().replace(/^```(?:json)?\s*/,"").replace(/\s*```$/,"");
+  try{return JSON.parse(t)}catch(e){}
+  const s=t.indexOf("{"),e2=t.lastIndexOf("}");
+  if(s!==-1&&e2>s){try{return JSON.parse(t.slice(s,e2+1))}catch(e){}}
+  throw new Error("AI 未返回合法 JSON");
+}
+async function callAI(system,user,jsonMode=true){
+  const c=store.config;
+  if(!c.api_key) throw new Error("尚未配置 API Key，请在「控制面板」填写你的 OpenAI 兼容接口。");
+  const url=c.base_url.replace(/\/+$/,"")+"/chat/completions";
+  const messages=[{role:"system",content:system},{role:"user",content:user}];
+  const payload={model:c.model,temperature:c.temperature,messages};
+  if(jsonMode)payload.response_format={type:"json_object"};
+  let r;
+  try{r=await fetch(url,{method:"POST",headers:{"Authorization":"Bearer "+c.api_key,"Content-Type":"application/json"},body:JSON.stringify(payload)})}
+  catch(e){throw new Error("无法连接接口（可能被 CORS 拦截或网络不可达）："+e.message)}
+  if(!r.ok){
+    const body=await r.text().catch(()=> "");
+    if(jsonMode&&(r.status===400||r.status===422)&&/response_format|json|schema/i.test(body)){
+      delete payload.response_format;
+      r=await fetch(url,{method:"POST",headers:{"Authorization":"Bearer "+c.api_key,"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      if(!r.ok)throw new Error(`接口返回 HTTP ${r.status}`);
+    }else throw new Error(`接口返回 HTTP ${r.status}：${body.slice(0,200)}`);
+  }
+  const data=await r.json();
+  const content=data.choices?.[0]?.message?.content;
+  if(content==null)throw new Error("接口响应缺少 content 字段");
+  if(jsonMode)return extractJson(content);
+  return content;
+}
+
+/* ---------- 文章生成与校验 ---------- */
+function normalizeArticle(a){
+  if(!a||!Array.isArray(a.questions))return a;
+  a.questions=a.questions.filter(q=>q&&typeof q==="object").map(q=>{
+    q={...q};q.answer=String(q.answer??"").trim().toUpperCase()[0]||"";
+    if(Array.isArray(q.options)&&q.options.length===4)q.options=Object.fromEntries(["A","B","C","D"].map((k,i)=>[k,q.options[i]]));
+    else if(q.options&&typeof q.options==="object")q.options=Object.fromEntries(Object.entries(q.options).map(([k,v])=>[String(k).toUpperCase()[0],v]));
+    q.explanation=String(q.explanation??"");return q;
+  });
+  return a;
+}
+function validateArticle(a){
+  if(!a||!a.passage||!Array.isArray(a.questions)||a.questions.length!==5)throw new Error("AI 返回内容不符合格式：必须包含文章和五道题。");
+  for(const q of a.questions)if(!["A","B","C","D"].includes(q.answer)||!q.options||"ABCD".split("").some(k=>!q.options[k]))throw new Error("题目格式错误，请重新生成。");
+  return a;
+}
+let article=null;
+async function generate(){
+  const btn=$("generateBtn");btn.disabled=true;$("genStatus").textContent="AI 正在构思文章与题目…";
+  try{
+    const level=LEVELS[$("level").value];
+    const topic=$("topic").value==="auto"?TOPICS[Math.floor(Math.random()*TOPICS.length)]:$("topic").value;
+    const user=`请生成一套大学英语四级风格阅读理解。难度：${level.name}；词数：${level.words}；参考级别：${level.cefr}。
+难度要求：${level.instruction}。主题：${topic}。输出 JSON，字段必须为 title, topic, level, passage, questions。
+questions 必须恰好 5 道，每题 question、options(A/B/C/D)、answer(A/B/C/D)、explanation。
+题型覆盖细节理解、推理判断、主旨大意、词义猜测、作者态度/观点，题型分布可合理变化。
+四个选项长度与语法形式尽量平行；干扰项应有迷惑性但不能存在争议；答案必须能从文章推出。
+解析用简体中文，指出依据。文章不得复制现成试题。`;
+    let a=null,lastErr="";
+    for(let i=0;i<2;i++){
+      const u=i===0?user:user+`\n\n注意：上一次输出未通过结构校验（${lastErr}）。请严格输出恰好 5 道题，每题含 A/B/C/D 四个选项和 A-D 单一答案。`;
+      try{a=validateArticle(normalizeArticle(await callAI(SYSTEM_PROMPT,u,true)));break}
+      catch(e){lastErr=e.message;a=null}
+    }
+    if(!a)throw new Error("AI 多次生成未通过结构校验："+lastErr);
+    a.level=$("level").value;a.topic=a.topic||topic;
+    setArticle(a);
+    $("genStatus").textContent=examActive?"生成成功，考试倒计时开始":"生成成功";toast("新文章已生成");
+    startTimer();
+  }catch(e){$("genStatus").textContent=e.message;toast(e.message)}finally{btn.disabled=false}
+}
+
+/* ---------- 渲染 ---------- */
+function inlineWords(s){
+  return s.split(/(\b[A-Za-z][A-Za-z'-]*\b)/g).map(t=>/^[A-Za-z][A-Za-z'-]*$/.test(t)?`<span class="word" data-word="${escapeHtml(t)}">${escapeHtml(t)}</span>`:escapeHtml(t)).join("");
+}
+function renderPassage(text){
+  return text.split(/\n\s*\n/).map(p=>`<p>${p.split(/(?<=[.!?])["')\]]?\s+(?=["'(]?[A-Z])/).map(s=>`<span class="sentence">${inlineWords(s)}</span>`).join(" ")}</p>`).join("");
+}
+function setArticle(a){
+  article=a;
+  $("articleTitle").textContent=a.title;$("articleTopic").textContent=(a.topic||"PRACTICE ARTICLE").toUpperCase();$("articleLevel").textContent=LEVEL_LABELS[a.level]||"PRACTICE";
+  $("passage").innerHTML=renderPassage(a.passage);
+  $("translation").classList.add("hidden");$("translation").textContent="";$("resultPanel").classList.add("hidden");
+  resetTimer();
+  $("questionList").innerHTML=a.questions.map((q,i)=>`<div class="question-card"><div><span class="q-number">Q${String(i+1).padStart(2,"0")}</span><div class="question-text" style="display:inline-block">${escapeHtml(q.question)}</div>${["A","B","C","D"].map(k=>`<label class="option"><input type="radio" name="q${i}" value="${k}"><b>${k}.</b>&nbsp;${escapeHtml(q.options[k])}</label>`).join("")}</div></div>`).join("");
+  document.querySelectorAll('.option input').forEach(x=>x.addEventListener("change",()=>{x.closest(".question-card").querySelectorAll(".option").forEach(o=>o.classList.remove("selected"));x.closest(".option").classList.add("selected");updateProgress();startTimer()}));
+  updateProgress();
+}
+
+/* ---------- 计时 / 考试模式 ---------- */
+let startedAt=null,timerHandle=null,examActive=false,examEndsAt=0,submitting=false;
+function resetTimer(){clearInterval(timerHandle);timerHandle=null;startedAt=null;examActive=false;$("timer").textContent="00:00";$("timerCard").classList.remove("danger");$("timerLabel").textContent="本次阅读用时";$("timerHint").textContent="提交后自动记录";$("translateBtn").disabled=false}
+function tickTimer(){
+  if(examActive){
+    const remain=Math.max(0,Math.floor((examEndsAt-Date.now())/1000));
+    $("timer").textContent=fmt(remain);$("timerCard").classList.toggle("danger",remain<=60);
+    if(remain<=0){examActive=false;$("timerCard").classList.remove("danger");toast("时间到，已自动交卷");submit(true)}
+    return;
+  }
+  if(startedAt)$("timer").textContent=fmt(Math.floor((Date.now()-startedAt)/1000));
+}
+function startTimer(){
+  if($("examMode").checked&&!examActive&&!startedAt&&article){
+    examActive=true;startedAt=Date.now();examEndsAt=Date.now()+Number($("examMinutes").value)*60000;
+    $("timerLabel").textContent="考试剩余时间";$("timerHint").textContent="时间耗尽自动交卷";$("translateBtn").disabled=true;
+  }
+  if(!startedAt)startedAt=Date.now();
+  if(timerHandle)return;
+  timerHandle=setInterval(tickTimer,1000);tickTimer();
+}
+$("examMode").addEventListener("change",()=>{if(!$("examMode").checked&&examActive){clearInterval(timerHandle);timerHandle=null;const el=Date.now()-startedAt;examActive=false;$("timerCard").classList.remove("danger");$("timerLabel").textContent="本次阅读用时";$("timerHint").textContent="提交后自动记录";$("translateBtn").disabled=false;toast("已退出考试模式，恢复正常计时")}});
+
+/* ---------- 单词 / 句子 ---------- */
+let selectedWord="",currentSentence="",lastLookup=null;
+const MINI_DICT={environment:"环境；周围状况",sustainable:"可持续的",significant:"重要的；显著的",maintain:"维持；保持",approach:"方法；接近",evidence:"证据",achieve:"实现；达到",individual:"个人；个体",benefit:"益处；使受益",require:"需要；要求",improve:"改善；提高",confidence:"信心",habit:"习惯",frequency:"频率",gradually:"逐渐地",discouraged:"气馁的",enthusiasm:"热情",circumstances:"环境；情况"};
+$("passage").addEventListener("click",e=>{
+  const w=e.target.closest(".word");
+  if(w){openWordPopup(w,e);return}
+  const s=e.target.closest(".sentence");
+  if(s)openSentenceAnalysis(s.innerText);
+});
+function openWordPopup(el,e){
+  selectedWord=el.dataset.word;lastLookup=null;
+  const popup=$("wordPopup");
+  popup.style.left=Math.max(8,Math.min(e.clientX,innerWidth-275))+"px";
+  popup.style.top=Math.max(8,Math.min(e.clientY+14,innerHeight-215))+"px";
+  $("popupWord").textContent=selectedWord;$("popupMeaning").textContent="正在查询释义…";
+  popup.classList.remove("hidden");
+  currentSentence=el.closest(".sentence")?.innerText||"";
+  startTimer();
+  if(!store.config.api_key){
+    lastLookup={meaning:MINI_DICT[selectedWord.toLowerCase()]||"演示模式：配置 API Key 后可获取准确释义",example:currentSentence};
+    $("popupMeaning").textContent=lastLookup.meaning;return;
+  }
+  callAI("你是英语词典。请用简体中文解释英文单词，结合语境给出准确词性、常见义项、音标（不确定时可省略）和例句。只返回 JSON：word, phonetic, pos, meaning, example。",
+    `单词：${selectedWord}\n上下文：${currentSentence}`,true)
+    .then(d=>{lastLookup=d;$("popupMeaning").textContent=[d.phonetic,d.pos,d.meaning,d.example].filter(Boolean).join(" · ")})
+    .catch(err=>{$("popupMeaning").textContent=err.message});
+}
+$("closePopup").onclick=()=>$("wordPopup").classList.add("hidden");
+$("saveWord").onclick=async()=>{
+  const d=lastLookup||{meaning:MINI_DICT[selectedWord.toLowerCase()]||"",example:currentSentence};
+  const word=selectedWord.toLowerCase();
+  const item={word,meaning:d.meaning||"待补充释义",example:d.example||currentSentence,at:new Date().toLocaleString()};
+  const i=store.vocab.findIndex(v=>v.word===word);
+  if(i>=0)store.vocab[i]=item;else store.vocab.unshift(item);
+  saveStore(store);toast("已加入生词本");
+};
+function openModal(title,html){$("modalTitle").textContent=title;$("modalBody").innerHTML=html;$("modal").classList.remove("hidden")}
+$("modalClose").onclick=()=>$("modal").classList.add("hidden");
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")$("modal").classList.add("hidden")});
+async function openSentenceAnalysis(text){
+  const t=(text||"").trim();if(!t)return;
+  openModal("长难句分析",`<blockquote class="modal-sentence">${escapeHtml(t)}</blockquote><div id="sentenceResult">AI 正在分析句子结构…</div>`);
+  try{
+    const s=await callAI("你是英语语法教师。请分析句子结构、主干、从句、非谓语、修饰关系和关键表达。用简体中文清晰解释。只返回 JSON：sentence, structure, main_clause, grammar_points, translation。",t,true);
+    const gp=Array.isArray(s.grammar_points)?s.grammar_points:String(s.grammar_points||"").split(/[；;\n]+/).filter(Boolean);
+    $("sentenceResult").innerHTML=`${s.structure?`<h4>整体结构</h4><p>${escapeHtml(s.structure)}</p>`:""}${s.main_clause?`<h4>句子主干</h4><p>${escapeHtml(s.main_clause)}</p>`:""}${gp.length?`<h4>语法要点</h4><ul>${gp.map(x=>`<li>${escapeHtml(String(x))}</li>`).join("")}</ul>`:""}${s.translation?`<h4>参考翻译</h4><p>${escapeHtml(s.translation)}</p>`:""}`;
+  }catch(e){$("sentenceResult").textContent=e.message}
+}
+
+/* ---------- 答题与提交 ---------- */
+function updateProgress(){const n=document.querySelectorAll('input[type=radio]:checked').length;$("answeredCount").textContent=`已完成 ${n} / 5 题`}
+async function submit(force=false){
+  if(!article||submitting)return;
+  const answers={};
+  article.questions.forEach((q,i)=>{const v=document.querySelector(`input[name="q${i}"]:checked`);if(v)answers[i]=v.value});
+  if(!force&&Object.keys(answers).length<article.questions.length&&!confirm("还有题目未作答，确定提交吗？"))return;
+  submitting=true;$("submitBtn").disabled=true;
+  const duration=startedAt?Math.floor((Date.now()-startedAt)/1000):0;
+  const details=article.questions.map((q,i)=>({index:i,correct:q.answer,user_answer:answers[i]||"",is_correct:(answers[i]||"")===q.answer,explanation:q.explanation||""}));
+  const score=details.filter(d=>d.is_correct).length;
+  try{
+    const rec={id:Date.now(),created_at:new Date().toLocaleString(),title:article.title,level:article.level,score,total:5,duration,article,answers};
+    store.attempts.unshift(rec);if(store.attempts.length>100)store.attempts.pop();
+    details.filter(d=>!d.is_correct).forEach(d=>{
+      if(!store.wrong.some(w=>w.title===article.title&&w.question===article.questions[d.index].question))
+        store.wrong.unshift({id:Date.now()+Math.random(),created_at:rec.created_at,article_title:article.title,question:article.questions[d.index].question,options:article.questions[d.index].options,correct:d.correct,user_answer:d.user_answer,explanation:d.explanation});
+    });
+    if(store.wrong.length>200)store.wrong.length=200;
+    saveStore(store);
+    if(examActive){examActive=false;$("timerCard").classList.remove("danger");$("timerLabel").textContent="本次阅读用时";$("timerHint").textContent="提交后自动记录";$("translateBtn").disabled=false}
+    clearInterval(timerHandle);timerHandle=null;$("timer").textContent=fmt(duration);
+    const panel=$("resultPanel");panel.classList.remove("hidden");
+    panel.innerHTML=`<div class="eyebrow">YOUR RESULT</div><div class="result-score">${score} / 5 <span style="font-size:14px">· ${score*20}%</span></div><p class="muted">本次用时 ${fmt(duration)}。${score===5?"表现出色！":score>=3?"继续保持，针对错题复习。":"建议回到文章定位证据，逐题复盘。"}</p>${details.map((d,i)=>`<div class="explanation ${d.is_correct?"":"miss"}"><b>Q${i+1} · ${d.is_correct?"回答正确":"回答错误"}</b><br>你的答案：${d.user_answer||"未作答"}　正确答案：${d.correct}<br>${escapeHtml(d.explanation)}</div>`).join("")}`;
+    panel.scrollIntoView({behavior:"smooth"});toast("成绩已保存到本机");
+  }finally{submitting=false;$("submitBtn").disabled=false}
+}
+
+/* ---------- AI 深度解析 / 翻译 ---------- */
+$("translateBtn").onclick=async()=>{
+  try{
+    if(!$("translation").textContent){$("translation").textContent="翻译生成中…";
+      const t=await callAI("你是大学英语四级阅读翻译助手。忠实、自然地翻译成简体中文，保留段落结构，不擅自添加信息。",article.passage,false);
+      $("translation").textContent=t}
+    $("translation").classList.remove("hidden");
+  }catch(e){$("translation").textContent=e.message;$("translation").classList.remove("hidden")}
+};
+$("showTranslationBtn").onclick=()=>$("translation").classList.add("hidden");
+
+/* ---------- 错题本 / 生词本 / 统计 ---------- */
+function renderWrong(){
+  $("wrongList").innerHTML=store.wrong.length?store.wrong.map(r=>`<div class="data-card"><h3>${escapeHtml(r.question)}</h3><p>文章：${escapeHtml(r.article_title)} · 你的答案：${r.user_answer||"未作答"} · 正确答案：${r.correct}</p><p>${["A","B","C","D"].map(k=>r.options?.[k]?`<b>${k}.</b> ${escapeHtml(r.options[k])}　`:"").join("")}</p><p>${escapeHtml(r.explanation||"")}</p><button class="secondary" data-del-wrong="${r.id}">移除</button></div>`).join(""):'<div class="data-card">目前还没有错题，继续练习吧。</div>';
+}
+function renderVocab(){
+  $("vocabList").innerHTML=store.vocab.length?store.vocab.map(r=>`<div class="data-card"><h3>${escapeHtml(r.word)}</h3><p>${escapeHtml(r.meaning)}</p>${r.example?`<p><i>${escapeHtml(r.example)}</i></p>`:""}<p class="muted">加入于 ${r.at}</p><button class="secondary" data-del-vocab="${r.word}">删除</button></div>`).join(""):'<div class="data-card">点击文章中的单词，即可查询并加入生词本。</div>';
+}
+function renderStats(){
+  const a=store.attempts;
+  const totalQ=a.reduce((s,x)=>s+x.total,0),correct=a.reduce((s,x)=>s+x.score,0);
+  const avg=a.length?Math.round(a.reduce((s,x)=>s+x.duration,0)/a.length):0;
+  $("statsGrid").innerHTML=[["练习次数",a.length],["累计答对",correct],["总体正确率",(totalQ?Math.round(correct/totalQ*1000)/10:0)+"%"],["平均用时",a.length?fmt(avg):"--"],["待复习错题",store.wrong.length]].map(x=>`<div class="stat-card"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+  $("historyList").innerHTML=a.length?a.map(x=>`<div class="data-card"><h3>${escapeHtml(x.title)}</h3><p>${x.created_at} · ${x.level} · 得分 ${x.score}/${x.total} · 用时 ${fmt(x.duration)}</p><button class="secondary" data-detail="${x.id}">查看详情</button></div>`).join(""):'<div class="data-card">完成练习后，这里会显示你的历史记录。</div>';
+}
+document.addEventListener("click",e=>{
+  const dw=e.target.closest("[data-del-wrong]");if(dw){store.wrong=store.wrong.filter(w=>String(w.id)!==dw.dataset.delWrong);saveStore(store);renderWrong();return}
+  const dv=e.target.closest("[data-del-vocab]");if(dv){store.vocab=store.vocab.filter(v=>v.word!==dv.dataset.delVocab);saveStore(store);renderVocab();return}
+  const dt=e.target.closest("[data-detail]");if(dt){
+    const rec=store.attempts.find(x=>String(x.id)===dt.dataset.detail);if(!rec)return;
+    const qs=rec.article.questions.map((q,i)=>{
+      const ua=rec.answers[i]||"";
+      const mark=k=>k===q.answer?" ✔ 正确答案":(k===ua?" ✘ 你的答案":"");
+      return `<div class="explanation"><b>Q${i+1}</b> ${escapeHtml(q.question)}<br>${["A","B","C","D"].map(k=>`<span class="${k===q.answer?"ans-right":(k===ua?"ans-wrong":"")}">${k}. ${escapeHtml(q.options[k])}${mark(k)}</span><br>`).join("")}<small>${escapeHtml(q.explanation||"")}</small></div>`;
+    }).join("");
+    openModal("练习详情",`<p class="muted">${rec.created_at} · ${LEVEL_LABELS[rec.level]||rec.level} · 得分 <b>${rec.score}/${rec.total}</b> · 用时 ${fmt(rec.duration)}</p><h3 style="margin:10px 0">${escapeHtml(rec.title)}</h3><div class="detail-passage">${escapeHtml(rec.article.passage)}</div>${qs}`);
+  }
+});
+function download(name,content,type){const blob=new Blob([content],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$("exportCsv").onclick=()=>{
+  const rows=[["编号","提交时间","文章标题","题目","选项A","选项B","选项C","选项D","正确答案","我的答案","解析"]];
+  store.wrong.forEach((r,i)=>rows.push([i+1,r.created_at,r.article_title,r.question,r.options?.A||"",r.options?.B||"",r.options?.C||"",r.options?.D||"",r.correct,r.user_answer,r.explanation]));
+  const csv="\ufeff"+rows.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  download("wrong_answers.csv",csv,"text/csv;charset=utf-8");
+};
+$("exportJson").onclick=()=>download("wrong_answers.json",JSON.stringify(store.wrong,null,2),"application/json");
+$("clearWrong").onclick=()=>{if(confirm("确定清空全部错题？")){store.wrong=[];saveStore(store);renderWrong()}};
+$("clearVocab").onclick=()=>{if(confirm("确定清空全部生词？")){store.vocab=[];saveStore(store);renderVocab()}};
+$("clearData").onclick=()=>{if(confirm("确定清空全部学习数据（练习/错题/生词）？此操作不可恢复。")){store.attempts=[];store.wrong=[];store.vocab=[];saveStore(store);renderStats();toast("已清空")}};
+
+/* ---------- 配置 ---------- */
+function loadConfigUI(){const c=store.config;$("baseUrl").value=c.base_url;$("modelName").value=c.model;$("temperature").value=c.temperature;$("tempValue").textContent=c.temperature;$("configMessage").textContent=c.api_key?"已配置密钥（仅保存在本浏览器）。":"未配置密钥：可体验内置示例文章。"}
+$("temperature").oninput=()=>$("tempValue").textContent=$("temperature").value;
+$("saveConfig").onclick=()=>{
+  store.config={base_url:$("baseUrl").value.trim().replace(/\/+$/,""),api_key:$("apiKey").value.trim()||store.config.api_key,model:$("modelName").value.trim(),temperature:Number($("temperature").value)};
+  saveStore(store);$("apiKey").value="";loadConfigUI();toast("配置已保存到本浏览器");
+};
+$("clearConfig").onclick=()=>{store.config.api_key="";saveStore(store);loadConfigUI();toast("已清除本浏览器中的密钥")};
+
+/* ---------- 页面切换 ---------- */
+document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>{
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+n.dataset.page));
+  document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x===n));
+  if(n.dataset.page==="wrong")renderWrong();
+  if(n.dataset.page==="vocab")renderVocab();
+  if(n.dataset.page==="stats")renderStats();
+  if(n.dataset.page==="settings")loadConfigUI();
+});
+
+$("generateBtn").onclick=generate;
+$("submitBtn").onclick=()=>submit(false);
+setArticle(SAMPLE);loadConfigUI();
+</script>
+</body>
+</html>

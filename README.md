@@ -4,6 +4,17 @@
 
 AI 通过你自行配置的 OpenAI 兼容接口，按五档难度原创生成阅读文章与配套五道单项选择题；错题、生词、成绩全部保存在本机。
 
+## 两种使用方式
+
+| 版本 | 位置 | 说明 |
+|---|---|---|
+| **本地完整版** | 本仓库根目录 | FastAPI + SQLite，功能最全，双击 `run.bat` 启动 |
+| **Web 版（免安装）** | `docs/index.html` | 纯前端单文件，浏览器直连你的 AI 接口，数据存 localStorage |
+
+### GitHub Pages 托管 Web 版
+
+仓库推送到 GitHub 后，进入 **Settings → Pages**，将 Source 设为 `Deploy from a branch`，分支选 `main`、目录选 `/docs`，保存即可获得 `https://<你的用户名>.github.io/AI_CET4_Reading_Lab/` 的公开访问地址。Web 版无需后端：在页面「控制面板」里填入 API Base URL / Key / 模型即可使用；密钥只保存在你自己的浏览器中。注意：部分服务商不允许浏览器跨域直连（CORS），建议使用 OpenAI、DeepSeek 等支持浏览器调用的官方接口。
+
 ## 功能
 
 - 五档难度：入门 / 基础 / 四级标准 / 进阶 / 挑战，词数与句法复杂度随档位变化
