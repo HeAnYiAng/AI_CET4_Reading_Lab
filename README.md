@@ -4,6 +4,8 @@
 
 AI 通过你自行配置的 OpenAI 兼容接口，按五档难度原创生成阅读文章与配套五道单项选择题；错题、生词、成绩全部保存在本机。
 
+![CI](https://github.com/HeAnYiAng/AI_CET4_Reading_Lab/actions/workflows/ci.yml/badge.svg)
+
 ## 两种使用方式
 
 | 版本 | 位置 | 说明 |
@@ -13,7 +15,12 @@ AI 通过你自行配置的 OpenAI 兼容接口，按五档难度原创生成阅
 
 ### GitHub Pages 托管 Web 版
 
-仓库推送到 GitHub 后，进入 **Settings → Pages**，将 Source 设为 `Deploy from a branch`，分支选 `main`、目录选 `/docs`，保存即可获得 `https://<你的用户名>.github.io/AI_CET4_Reading_Lab/` 的公开访问地址。Web 版无需后端：在页面「控制面板」里填入 API Base URL / Key / 模型即可使用；密钥只保存在你自己的浏览器中。注意：部分服务商不允许浏览器跨域直连（CORS），建议使用 OpenAI、DeepSeek 等支持浏览器调用的官方接口。
+仓库推送到 GitHub 后，进入 **Settings → Pages**，将 Source 设为 `Deploy from a branch`，分支选 `main`、目录选 `/docs`，保存即可获得：
+
+- **官方首页**：`https://<你的用户名>.github.io/AI_CET4_Reading_Lab/`（项目介绍 + 功能特性 + 双版本指引）
+- **在线训练**：`https://<你的用户名>.github.io/AI_CET4_Reading_Lab/app/`（首页「开始在线训练」按钮直达，应用内可一键返回首页）
+
+Web 版无需后端：在页面「控制面板」里填入 API Base URL / Key / 模型即可使用；密钥只保存在你自己的浏览器中。注意：部分服务商不允许浏览器跨域直连（CORS），建议使用 OpenAI、DeepSeek 等支持浏览器调用的官方接口。
 
 ## 功能
 
