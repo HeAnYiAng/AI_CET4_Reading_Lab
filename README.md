@@ -20,7 +20,7 @@ AI 通过你自行配置的 OpenAI 兼容接口，按五档难度原创生成阅
 - **官方首页**：`https://heanyiang.github.io/AI_CET4_Reading_Lab/`（项目介绍 + 功能特性 + 双版本指引）
 - **在线训练**：`https://heanyiang.github.io/AI_CET4_Reading_Lab/app/`（首页「开始在线训练」按钮直达，应用内可一键返回首页）
 
-Web 版无需后端：在页面「控制面板」里填入 API Base URL / Key / 模型即可使用；密钥只保存在你自己的浏览器中。注意：部分服务商不允许浏览器跨域直连（CORS），建议使用 OpenAI、DeepSeek 等支持浏览器调用的官方接口。
+Web 版无需后端：**首次进入训练前会弹出配置窗口，填入 API Base URL / Key / 模型并保存后才能开始使用**（之后可在「控制面板」修改；清除密钥后会再次弹出）。密钥只保存在你自己的浏览器中。注意：部分服务商不允许浏览器跨域直连（CORS），建议使用 OpenAI、DeepSeek 等支持浏览器调用的官方接口。
 
 ## 功能
 
