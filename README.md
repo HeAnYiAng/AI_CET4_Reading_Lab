@@ -10,15 +10,15 @@ AI 通过你自行配置的 OpenAI 兼容接口，按五档难度原创生成阅
 
 | 版本 | 位置 | 说明 |
 |---|---|---|
+| **在线版（免安装）** | [heanyiang.github.io/AI_CET4_Reading_Lab/app](https://heanyiang.github.io/AI_CET4_Reading_Lab/app/) | 纯前端单文件（`docs/app/index.html`），浏览器直连你的 AI 接口，数据存 localStorage |
 | **本地完整版** | 本仓库根目录 | FastAPI + SQLite，功能最全，双击 `run.bat` 启动 |
-| **Web 版（免安装）** | `docs/index.html` | 纯前端单文件，浏览器直连你的 AI 接口，数据存 localStorage |
 
-### GitHub Pages 托管 Web 版
+### GitHub Pages 站点
 
-仓库推送到 GitHub 后，进入 **Settings → Pages**，将 Source 设为 `Deploy from a branch`，分支选 `main`、目录选 `/docs`，保存即可获得：
+本项目已开启 GitHub Pages（`main` 分支 `/docs` 目录）：
 
-- **官方首页**：`https://<你的用户名>.github.io/AI_CET4_Reading_Lab/`（项目介绍 + 功能特性 + 双版本指引）
-- **在线训练**：`https://<你的用户名>.github.io/AI_CET4_Reading_Lab/app/`（首页「开始在线训练」按钮直达，应用内可一键返回首页）
+- **官方首页**：`https://heanyiang.github.io/AI_CET4_Reading_Lab/`（项目介绍 + 功能特性 + 双版本指引）
+- **在线训练**：`https://heanyiang.github.io/AI_CET4_Reading_Lab/app/`（首页「开始在线训练」按钮直达，应用内可一键返回首页）
 
 Web 版无需后端：在页面「控制面板」里填入 API Base URL / Key / 模型即可使用；密钥只保存在你自己的浏览器中。注意：部分服务商不允许浏览器跨域直连（CORS），建议使用 OpenAI、DeepSeek 等支持浏览器调用的官方接口。
 
